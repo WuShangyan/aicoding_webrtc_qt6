@@ -26,12 +26,21 @@ qt_add_qml_module(webrtc_client
         icons/settings.svg
         icons/video.svg
 )
-target_link_libraries(webrtc_client PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg)
-include(GNUInstallDirs)
+target_link_libraries(webrtc_client PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg xrtc_engine)
 install(TARGETS webrtc_client
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+if(APPLE)
+    set_property(TARGET webrtc_client APPEND PROPERTY INSTALL_RPATH "@executable_path/../Frameworks")
+    install(TARGETS xrtc_engine LIBRARY DESTINATION webrtc_client.app/Contents/Frameworks)
+else()
+    install(TARGETS xrtc_engine
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    )
+endif()
 qt_generate_deploy_qml_app_script(
     TARGET webrtc_client
     OUTPUT_SCRIPT deploy_script
